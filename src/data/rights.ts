@@ -88,14 +88,8 @@ const LEAGUE_RIGHTS: Record<string, Rights> = {
   },
 }
 
-/** Día de la semana en hora de Europa central (0 = domingo) */
-function europeWeekday(iso: string): number {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', weekday: 'short' }).format(new Date(iso))
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name)
-}
-
 export function mexicoRights(ctx: RightsContext): Rights {
-  const { leagueId, homeTeamId, date } = ctx
+  const { leagueId, homeTeamId } = ctx
 
   if (leagueId === 'mex.1') {
     const r = homeTeamId ? LIGA_MX_HOME[homeTeamId] : undefined
@@ -104,10 +98,13 @@ export function mexicoRights(ctx: RightsContext): Rights {
   }
 
   if (leagueId === 'uefa.champions') {
-    const wd = europeWeekday(date)
-    if (wd === 2) return { platforms: ['hbomax', 'tnt'], confidence: 'alta', note: 'Martes: HBO Max / TNT Sports.' }
-    if (wd === 3) return { platforms: ['fox', 'foxone'], confidence: 'alta', note: 'Miércoles: FOX / FOX One.' }
-    return { platforms: ['hbomax', 'tnt', 'fox', 'foxone'], confidence: 'media', note: 'Repartida entre HBO Max/TNT y FOX/FOX One.' }
+    // Se reparte partido por partido (no por día): se confirmó un martes con
+    // partidos en FOX One. Hasta tener una fuente por partido, se muestran ambas.
+    return {
+      platforms: ['fox', 'foxone', 'hbomax', 'tnt'],
+      confidence: 'media',
+      note: 'Se reparte partido por partido entre FOX/FOX One y HBO Max/TNT. Revisa el calendario de cada app; con ✎ puedes dejar el correcto.',
+    }
   }
 
   if (leagueId === 'fifa.friendly' && ctx.homeTeamId !== '203' && ctx.awayTeamId !== '203') {
