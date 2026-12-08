@@ -1,3 +1,4 @@
+import { MATCH_RIGHTS_MX } from '../data/matches-mx'
 import { mexicoRights, type Rights } from '../data/rights'
 import type { SportEvent } from './espn'
 
@@ -11,6 +12,8 @@ export interface WatchInfo extends Rights {
 export function watchInfo(ev: SportEvent, overrides: Overrides): WatchInfo {
   const custom = overrides[ev.id]
   if (custom) return { platforms: custom, confidence: 'alta', custom: true }
+  const match = MATCH_RIGHTS_MX[ev.id]
+  if (match) return { ...match, custom: false }
   const base = mexicoRights({ leagueId: ev.leagueId, homeTeamId: ev.home?.id, awayTeamId: ev.away?.id, date: ev.date })
   if (ev.leagueId === 'mex.1' && ev.playoff) {
     return {

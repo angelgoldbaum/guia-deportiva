@@ -103,7 +103,7 @@ export function mexicoRights(ctx: RightsContext): Rights {
     return {
       platforms: ['fox', 'foxone', 'hbomax', 'tnt'],
       confidence: 'media',
-      note: 'Se reparte partido por partido entre FOX/FOX One y HBO Max/TNT. Revisa el calendario de cada app; con ✎ puedes dejar el correcto.',
+      note: 'Se reparte partido por partido entre FOX/FOX One y HBO Max/TNT y aún no hay lista para este partido. Con ✎ puedes dejar el correcto.',
     }
   }
 
