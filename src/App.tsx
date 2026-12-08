@@ -35,6 +35,13 @@ function findConflicts(items: SportEvent[]): Record<string, string> {
   return out
 }
 
+function agoText(iso: string) {
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (min < 1) return 'hace un momento'
+  if (min < 60) return `hace ${min} min`
+  return `a las ${formatTime(iso)}`
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('guia')
   const [day, setDay] = useState(todayKey())
@@ -47,6 +54,7 @@ export default function App() {
 
   const [events, setEvents] = useState<SportEvent[]>([])
   const [failed, setFailed] = useState<string[]>([])
+  const [updatedAt, setUpdatedAt] = useState<string | undefined>()
   const [loading, setLoading] = useState(true)
   const [showFinished, setShowFinished] = useState(false)
   const [editing, setEditing] = useState<SportEvent | null>(null)
@@ -63,6 +71,7 @@ export default function App() {
       if (id !== reqId.current) return
       setEvents(res.events)
       setFailed(res.failed)
+      setUpdatedAt(res.updatedAt)
       setLoading(false)
       // Actualiza marcador/estado de los partidos guardados
       setAgenda((prev) => {
@@ -189,6 +198,8 @@ export default function App() {
               Solo lo que puedo ver
             </label>
           </div>
+
+          {updatedAt && !loading && <p className="updated">Actualizado {agoText(updatedAt)}</p>}
 
           {!myPlatforms.length && (
             <button className="hint" onClick={() => setPickingMine(true)}>

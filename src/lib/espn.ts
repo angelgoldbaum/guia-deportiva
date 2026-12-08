@@ -31,7 +31,7 @@ export interface SportEvent {
   usBroadcasts: string[]
 }
 
-const BASE = 'https://site.api.espn.com/apis/site/v2/sports'
+export const BASE = 'https://site.api.espn.com/apis/site/v2/sports'
 
 // Caché en memoria: evita repetir llamadas al cambiar de día
 const cache = new Map<string, { at: number; data: Promise<any> }>()
@@ -113,7 +113,7 @@ function translateNote(note?: string): string | undefined {
   return s.trim() || undefined
 }
 
-function parseEvents(league: League, json: any): SportEvent[] {
+export function parseEvents(league: League, json: any): SportEvent[] {
   const out: SportEvent[] = []
   for (const e of json?.events ?? []) {
     if (league.sport === 'f1') {
@@ -161,13 +161,46 @@ function parseEvents(league: League, json: any): SportEvent[] {
 export interface DayResult {
   events: SportEvent[]
   failed: string[]
+  /** Cuándo se descargaron los datos (si vienen del archivo publicado) */
+  updatedAt?: string
+}
+
+/** Archivo de un día que publica GitHub Actions (public/data/AAAA-MM-DD.json) */
+export interface DayFile {
+  day: string
+  generatedAt: string
+  events: SportEvent[]
+  failed: string[]
+}
+
+/**
+ * Primero lee los datos que publica el servidor cada 15 min (ESPN bloquea las
+ * llamadas directas desde el navegador). Si el día no está publicado, intenta ESPN.
+ */
+export async function fetchDay(key: string, leagueIds?: string[]): Promise<DayResult> {
+  try {
+    const r = await fetch(`./data/${key}.json`, { cache: 'no-cache' })
+    if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) {
+      const file = (await r.json()) as DayFile
+      const ids = leagueIds ?? LEAGUES.map((l) => l.id)
+      const names = LEAGUES.filter((l) => ids.includes(l.id)).map((l) => l.name)
+      return {
+        events: file.events.filter((e) => ids.includes(e.leagueId)),
+        failed: file.failed.filter((n) => names.includes(n)),
+        updatedAt: file.generatedAt,
+      }
+    }
+  } catch {
+    /* sin archivo publicado: se intenta directo */
+  }
+  return fetchDayDirect(key, leagueIds)
 }
 
 /**
  * Eventos de un día en horario de Tijuana. ESPN agrupa por día de EE. UU. (Este)
  * o UTC, así que pedimos el día y el siguiente y filtramos por la fecha local.
  */
-export async function fetchDay(key: string, leagueIds?: string[]): Promise<DayResult> {
+export async function fetchDayDirect(key: string, leagueIds?: string[]): Promise<DayResult> {
   const leagues = leagueIds ? LEAGUES.filter((l) => leagueIds.includes(l.id)) : LEAGUES
   const days = [key, addDays(key, 1)]
   const failed: string[] = []

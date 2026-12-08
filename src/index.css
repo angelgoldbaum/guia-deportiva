@@ -247,6 +247,12 @@ main {
   outline-offset: 2px;
 }
 
+.updated {
+  margin: -4px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .hint {
   display: block;
   width: 100%;

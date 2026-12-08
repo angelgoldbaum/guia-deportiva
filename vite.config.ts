@@ -28,6 +28,11 @@ export default defineConfig({
       workbox: {
         runtimeCaching: [
           {
+            urlPattern: ({ url }) => url.pathname.includes('/data/') && url.pathname.endsWith('.json'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'datos', networkTimeoutSeconds: 5, expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 } },
+          },
+          {
             urlPattern: /^https:\/\/site\.api\.espn\.com\//,
             handler: 'NetworkFirst',
             options: { cacheName: 'espn-api', networkTimeoutSeconds: 6, expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 3 } },

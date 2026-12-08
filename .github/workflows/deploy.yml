@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Cada 15 min: descarga horarios y resultados de ESPN y vuelve a publicar
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Descargar horarios de ESPN
+        run: npx tsx scripts/build-data.ts dist/data
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
