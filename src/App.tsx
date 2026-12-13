@@ -7,7 +7,7 @@ import { fetchDay, type SportEvent } from './lib/espn'
 import { buildIcs, downloadIcs, eventLabel } from './lib/ics'
 import { useStored } from './lib/storage'
 import { addDays, dayKey, dayNum, formatTime, longDay, todayKey, weekdayShort } from './lib/time'
-import { watchInfo, type Overrides } from './lib/watch'
+import { allOptions, watchInfo, type Overrides } from './lib/watch'
 
 type Tab = 'guia' | 'agenda' | 'ajustes'
 type Agenda = Record<string, SportEvent>
@@ -117,7 +117,7 @@ export default function App() {
       const lg = LEAGUE_BY_ID[ev.leagueId]
       if (group !== 'Todas' && lg?.group !== group) return false
       if (onlyMine && myPlatforms.length) {
-        return watchInfo(ev, overrides).platforms.some((p) => myPlatforms.includes(p))
+        return allOptions(watchInfo(ev, overrides)).some((p) => myPlatforms.includes(p))
       }
       return true
     })
@@ -148,7 +148,11 @@ export default function App() {
   )
 
   const exportAgenda = (items: SportEvent[]) => {
-    const data = items.map((ev) => ({ ev, platforms: watchInfo(ev, overrides).platforms }))
+    const data = items.map((ev) => {
+      const w = watchInfo(ev, overrides)
+      const sure = [...w.platforms, ...(w.always ?? [])]
+      return { ev, platforms: sure.length ? sure : (w.candidates ?? []) }
+    })
     downloadIcs('mi-agenda-deportiva.ics', buildIcs(data))
   }
 

@@ -491,6 +491,42 @@ main {
   line-height: 1.2;
 }
 
+.chip.small {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+.chip.soft {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, var(--muted));
+  font-weight: 550;
+  opacity: 0.85;
+}
+
+.chip.soft.owned {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent);
+}
+
+.pending,
+.always {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pending-label,
+.always-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pending-label {
+  color: var(--warn);
+  font-weight: 600;
+}
+
 .chip.owned {
   box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--accent);
 }

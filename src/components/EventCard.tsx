@@ -28,6 +28,28 @@ function TeamRow({ side, showScore }: { side: Side; showScore: boolean }) {
   )
 }
 
+function Chips({ ids, mine, soft, small }: { ids: string[]; mine: string[]; soft?: boolean; small?: boolean }) {
+  return (
+    <div className="chips">
+      {ids.map((id) => {
+        const p = PLATFORM_BY_ID[id]
+        if (!p) return null
+        const cls = `chip ${mine.includes(id) ? 'owned' : ''} ${soft ? 'soft' : ''} ${small ? 'small' : ''}`
+        const style = { ['--pc' as string]: p.color, ['--pf' as string]: p.fg ?? '#fff' }
+        return p.url ? (
+          <a key={id} className={cls} style={style} href={p.url} target="_blank" rel="noreferrer">
+            {p.name}
+          </a>
+        ) : (
+          <span key={id} className={cls} style={style}>
+            {p.name}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 export function EventCard({ ev, watch, myPlatforms, saved, conflict, onToggleSave, onEdit }: Props) {
   const league = LEAGUE_BY_ID[ev.leagueId]
   const showScore = ev.state !== 'pre'
@@ -35,7 +57,9 @@ export function EventCard({ ev, watch, myPlatforms, saved, conflict, onToggleSav
   const usStyle = league && ['nfl', 'nba', 'mlb'].includes(league.sport)
   const sides = [usStyle ? ev.away : ev.home, usStyle ? ev.home : ev.away].filter(Boolean) as Side[]
   const platforms = sortByOwned(watch.platforms, myPlatforms)
-  const canWatch = platforms.some((p) => myPlatforms.includes(p))
+  const always = sortByOwned(watch.always ?? [], myPlatforms)
+  const candidates = sortByOwned(watch.candidates ?? [], myPlatforms)
+  const canWatch = [...platforms, ...always].some((p) => myPlatforms.includes(p))
 
   return (
     <article className={`card state-${ev.state} ${saved ? 'is-saved' : ''}`}>
@@ -76,25 +100,20 @@ export function EventCard({ ev, watch, myPlatforms, saved, conflict, onToggleSav
             {watch.custom && <span className="custom">Editado</span>}
           </div>
           {platforms.length > 0 ? (
-            <div className="chips">
-              {platforms.map((id) => {
-                const p = PLATFORM_BY_ID[id]
-                if (!p) return null
-                const owned = myPlatforms.includes(id)
-                const style = { ['--pc' as string]: p.color, ['--pf' as string]: p.fg ?? '#fff' }
-                return p.url ? (
-                  <a key={id} className={`chip ${owned ? 'owned' : ''}`} style={style} href={p.url} target="_blank" rel="noreferrer">
-                    {p.name}
-                  </a>
-                ) : (
-                  <span key={id} className={`chip ${owned ? 'owned' : ''}`} style={style}>
-                    {p.name}
-                  </span>
-                )
-              })}
+            <Chips ids={platforms} mine={myPlatforms} />
+          ) : candidates.length > 0 ? (
+            <div className="pending">
+              <span className="pending-label">Canal por confirmar · puede ser:</span>
+              <Chips ids={candidates} mine={myPlatforms} soft />
             </div>
           ) : (
-            <p className="no-data">Sin transmisión confirmada en México</p>
+            !always.length && <p className="no-data">Sin transmisión confirmada en México</p>
+          )}
+          {always.length > 0 && (
+            <div className="always">
+              <span className="always-label">{platforms.length || candidates.length ? 'También, con todos los partidos:' : 'Solo por:'}</span>
+              <Chips ids={always} mine={myPlatforms} small />
+            </div>
           )}
           {watch.note && !watch.custom && <p className="note">{watch.note}</p>}
           {ev.usBroadcasts.length > 0 && <p className="us">🇺🇸 En EE. UU.: {ev.usBroadcasts.join(', ')}</p>}

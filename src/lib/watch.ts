@@ -12,9 +12,11 @@ export interface WatchInfo extends Rights {
 export function watchInfo(ev: SportEvent, overrides: Overrides): WatchInfo {
   const custom = overrides[ev.id]
   if (custom) return { platforms: custom, confidence: 'alta', custom: true }
+
+  const base = mexicoRights({ leagueId: ev.leagueId, homeTeamId: ev.home?.id, awayTeamId: ev.away?.id, date: ev.date, usBroadcasts: ev.usBroadcasts })
   const match = MATCH_RIGHTS_MX[ev.id]
-  if (match) return { ...match, custom: false }
-  const base = mexicoRights({ leagueId: ev.leagueId, homeTeamId: ev.home?.id, awayTeamId: ev.away?.id, date: ev.date })
+  // Canal confirmado para este partido: se conservan los pases de la liga (League Pass, etc.)
+  if (match) return { ...match, always: match.always ?? base.always, custom: false }
   if (ev.leagueId === 'mex.1' && ev.playoff) {
     return {
       ...base,
@@ -24,6 +26,11 @@ export function watchInfo(ev: SportEvent, overrides: Overrides): WatchInfo {
     }
   }
   return { ...base, custom: false }
+}
+
+/** Todas las plataformas por las que se podría ver (para el filtro "Solo lo que puedo ver") */
+export function allOptions(w: WatchInfo): string[] {
+  return [...w.platforms, ...(w.always ?? []), ...(w.candidates ?? [])]
 }
 
 /** Ordena para mostrar primero las plataformas que el usuario tiene */
