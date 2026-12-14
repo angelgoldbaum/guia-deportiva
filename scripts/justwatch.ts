@@ -7,6 +7,13 @@
 import type { SportEvent } from '../src/lib/espn'
 
 const BASE = 'https://sports.justwatch.com'
+
+/** Registro de diagnóstico que se publica en data/status.json */
+export const jwLog: string[] = []
+function log(msg: string) {
+  console.warn(msg)
+  jwLog.push(msg)
+}
 const UA = 'Mozilla/5.0 (compatible; guia-deportiva/1.0; uso personal)'
 
 /** Página de JustWatch para cada liga de la app (id de liga ESPN → ruta) */
@@ -111,12 +118,14 @@ async function getHtml(path: string): Promise<string | null> {
   try {
     const r = await fetch(BASE + path, { headers: { 'user-agent': UA, 'accept-language': 'es-MX' } })
     if (!r.ok) {
-      console.warn(`JustWatch ${path}: HTTP ${r.status}`)
+      log(`JustWatch ${path}: HTTP ${r.status}`)
       return null
     }
-    return await r.text()
+    const html = await r.text()
+    if (!html.includes('__NUXT_DATA__')) log(`JustWatch ${path}: la página no trae datos (${html.length} bytes)`)
+    return html
   } catch (e) {
-    console.warn(`JustWatch ${path}: ${(e as Error).message}`)
+    log(`JustWatch ${path}: ${(e as Error).message}`)
     return null
   }
 }
@@ -188,7 +197,7 @@ export async function addJustWatch(events: SportEvent[]): Promise<number> {
       if (k.startsWith('SportCompetitionV2') && contentOf(v)?.fullPath === path) main = contentOf(v)?.name
     }
     if (!main) {
-      console.warn(`JustWatch ${path}: no se encontró la competición en la página`)
+      log(`JustWatch ${path}: no se encontró la competición en la página`)
       continue
     }
     jw.push(...parsePage(ap, (name) => (name === main ? leagueId : undefined)))
@@ -211,6 +220,6 @@ export async function addJustWatch(events: SportEvent[]): Promise<number> {
       matched++
     }
   }
-  console.log(`JustWatch: ${jw.length} partidos leídos, ${matched} con plataformas asignadas`)
+  log(`JustWatch: ${jw.length} partidos leídos, ${matched} con plataformas asignadas`)
   return matched
 }

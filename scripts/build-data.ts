@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { LEAGUES } from '../src/data/leagues'
 import { BASE, parseEvents, type DayFile, type SportEvent } from '../src/lib/espn'
 import { addDays, dayKey, espnDate, todayKey } from '../src/lib/time'
-import { addJustWatch } from './justwatch'
+import { addJustWatch, jwLog } from './justwatch'
 
 const OUT = process.argv[2] ?? 'dist/data'
 const PAST = 3
@@ -75,6 +75,7 @@ async function main() {
     const file: DayFile = { day, generatedAt, events, failed: [...(failedByDay.get(day) ?? [])] }
     writeFileSync(join(OUT, `${day}.json`), JSON.stringify(file))
   }
+  writeFileSync(join(OUT, 'status.json'), JSON.stringify({ generatedAt, events: total, justwatch: jwLog }, null, 2))
   console.log(`Listo: ${days.length} días, ${total} eventos, ${jobs.length} consultas → ${OUT}`)
   if (byId.size === 0) {
     console.error('ESPN no devolvió ningún evento; se cancela para no publicar datos vacíos.')
