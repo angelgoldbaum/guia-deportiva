@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { LEAGUES } from '../src/data/leagues'
 import { BASE, parseEvents, type DayFile, type SportEvent } from '../src/lib/espn'
 import { addDays, dayKey, espnDate, todayKey } from '../src/lib/time'
+import { addJustWatch } from './justwatch'
 
 const OUT = process.argv[2] ?? 'dist/data'
 const PAST = 3
@@ -55,6 +56,13 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker))
+
+  // Plataformas por partido en México (JustWatch). Si falla, se sigue sin ellas.
+  try {
+    await addJustWatch([...byId.values()])
+  } catch (e) {
+    console.warn(`JustWatch no disponible: ${(e as Error).message}`)
+  }
 
   mkdirSync(OUT, { recursive: true })
   const generatedAt = new Date().toISOString()

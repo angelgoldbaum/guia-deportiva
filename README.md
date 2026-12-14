@@ -11,8 +11,16 @@ Web instalable (PWA), sin cuentas: todo se guarda en el dispositivo.
 - **Corregir** (✎): si un partido sale en otro canal, lo corriges y se queda guardado.
 
 ## Datos
-- Horarios y resultados: API pública de ESPN (`site.api.espn.com`), directo desde el navegador.
-- Derechos de transmisión en México: `src/data/rights.ts` (temporada 2026-27). Para actualizar un canal, edita ese archivo.
+Un workflow de GitHub Actions (`.github/workflows/deploy.yml`) corre cada 15 min, descarga los datos
+y vuelve a publicar la página (ESPN bloquea las llamadas directas desde el navegador del celular).
+
+Para saber dónde ver cada partido, en este orden de prioridad:
+1. Correcciones del usuario (✎ en la app, guardadas en el dispositivo).
+2. `src/data/matches-mx.ts`: canal por partido cargado a mano.
+3. JustWatch Deportes México (`scripts/justwatch.ts`): plataformas de streaming por partido.
+4. `src/data/rights.ts`: reglas por liga/equipo (temporada 2026-27).
+
+- Horarios y resultados: API pública de ESPN (`site.api.espn.com`).
 - Plataformas: `src/data/platforms.ts`. Ligas: `src/data/leagues.ts`.
 
 ## Desarrollo

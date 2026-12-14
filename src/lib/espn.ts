@@ -29,6 +29,8 @@ export interface SportEvent {
   venue?: string
   /** Transmisiones en EE. UU. según ESPN */
   usBroadcasts: string[]
+  /** Plataformas en México según JustWatch (solo en los datos publicados) */
+  mxStreams?: string[]
 }
 
 export const BASE = 'https://site.api.espn.com/apis/site/v2/sports'
