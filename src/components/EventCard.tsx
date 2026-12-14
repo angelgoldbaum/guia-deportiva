@@ -92,6 +92,8 @@ export function EventCard({ ev, watch, myPlatforms, saved, conflict, onToggleSav
           </div>
         )}
 
+        {ev.context && ev.state !== 'post' && <p className="context">🔥 {ev.context}</p>}
+
         <div className="watch">
           <div className="watch-head">
             <span className="watch-label">📺 Dónde ver en México</span>

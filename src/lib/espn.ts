@@ -31,6 +31,8 @@ export interface SportEvent {
   usBroadcasts: string[]
   /** Plataformas en México según JustWatch (solo en los datos publicados) */
   mxStreams?: string[]
+  /** Frase de contexto ("Duelo por el liderato", "Clásico Regio"...) */
+  context?: string
 }
 
 export const BASE = 'https://site.api.espn.com/apis/site/v2/sports'

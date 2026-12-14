@@ -10,6 +10,7 @@ import { LEAGUES } from '../src/data/leagues'
 import { BASE, parseEvents, type DayFile, type SportEvent } from '../src/lib/espn'
 import { addDays, dayKey, espnDate, todayKey } from '../src/lib/time'
 import { addJustWatch, jwLog } from './justwatch'
+import { addContext, ctxLog } from './context'
 
 const OUT = process.argv[2] ?? 'dist/data'
 const PAST = 3
@@ -64,6 +65,13 @@ async function main() {
     console.warn(`JustWatch no disponible: ${(e as Error).message}`)
   }
 
+  // Frase de contexto por partido (tablas de ESPN + clásicos)
+  try {
+    await addContext([...byId.values()])
+  } catch (e) {
+    console.warn(`Contexto no disponible: ${(e as Error).message}`)
+  }
+
   mkdirSync(OUT, { recursive: true })
   const generatedAt = new Date().toISOString()
   let total = 0
@@ -75,7 +83,7 @@ async function main() {
     const file: DayFile = { day, generatedAt, events, failed: [...(failedByDay.get(day) ?? [])] }
     writeFileSync(join(OUT, `${day}.json`), JSON.stringify(file))
   }
-  writeFileSync(join(OUT, 'status.json'), JSON.stringify({ generatedAt, events: total, justwatch: jwLog }, null, 2))
+  writeFileSync(join(OUT, 'status.json'), JSON.stringify({ generatedAt, events: total, justwatch: jwLog, context: ctxLog }, null, 2))
   console.log(`Listo: ${days.length} días, ${total} eventos, ${jobs.length} consultas → ${OUT}`)
   if (byId.size === 0) {
     console.error('ESPN no devolvió ningún evento; se cancela para no publicar datos vacíos.')
